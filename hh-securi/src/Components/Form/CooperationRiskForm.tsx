@@ -191,7 +191,7 @@ const sortedOrganizations = sortElements(
 
   const formValues: CooperationRiskFormValues = {
     projectName,
-    ownername: selectedProjectOwner?.username ?? "",
+    ownerusername: selectedProjectOwner?.username ?? "",
     selectedCountry: String(selectedCountry?.id ?? ""),
     selectedOrganization: selectedOrganization?.id ?? "",
     selectedOrganizations:
@@ -277,7 +277,7 @@ const sortedOrganizations = sortElements(
           />
         </li>
         <li>
-          {renderFieldError("ownername")}
+          {renderFieldError("ownerusername")}
           <SingleSelect
             question={{ fi: "Projektin omistaja", en: "Project owner" }}
             answers={users.map((user) => ({
@@ -335,11 +335,11 @@ const sortedOrganizations = sortElements(
             onChange={(value) => {
               setConsortium(value);
 
-              setSelectedOrganization(null);
+             
               setSelectedOrganizations([]);
               setAdditionalCountry(null);
               setAdditionalOrganization(null);
-              setOrganizationName("");
+              
             }}
           />
         </li>
@@ -376,6 +376,7 @@ const sortedOrganizations = sortElements(
             filterOptions={organizationFilter}
             value={selectedOrganization}
             onChange={(_event, newValue) => {
+              
               setSelectedOrganization(newValue);
               if (newValue?.countryId !== OTHER_ORGANIZATION_COUNTRY_ID) {
                 setOrganizationName("");
