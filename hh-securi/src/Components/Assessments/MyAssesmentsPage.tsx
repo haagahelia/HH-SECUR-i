@@ -151,9 +151,13 @@ const MyAssessmentsPage = () => {
                 (organization) => organization.country_code === "OTH",
             )
             : undefined);
+            const chosenOrganizationIds = (Array.isArray(choices.organization)
+                ? choices.organization
+                : [choices.organization]
+            ).map(Number);
             const selectedOrgs = organizations.filter(
             (organization) =>
-            choices.organization.includes(organization.id) &&
+            chosenOrganizationIds.includes(organization.id) &&
             organization.id !== Number(organizationId),
             );
             setSelectedOrganizations(
