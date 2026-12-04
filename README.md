@@ -17,6 +17,12 @@ scripts. The application backend is a separate service.
   builds and deploys the frontend when changes are pushed to `dev`, or when
   the workflow is manually started.
 
+## Getting started
+
+To run the frontend locally, see [`hh-securi/README.md`](hh-securi/README.md)
+for setup, API configuration, and tests. To regenerate the country and
+organization data files, see [`file-parser/README.md`](file-parser/README.md).
+
 ## Deployed frontend
 
 The development workflow deploys to
@@ -25,13 +31,13 @@ The development workflow deploys to
 `VITE_BACKEND_URL` Actions variable selects the backend URL at build time; when
 it is not set, the frontend uses its configured default. See the frontend
 README for details.
-Only the dev default_user and default_admin accounts work there.
+Only the dev `default_user` and `default_admin` accounts work there.
 
 ## Important scope
 
-The backend implementation and database are not in this repository. The
-frontend expects the backend to provide authentication, form content, country
-and organization data, risk calculation, report storage, and admin endpoints.
-Risk scores shown by the current application are returned by that backend; the
-country scoring helpers in the frontend are legacy code and are not the
-active calculation flow.
+The backend and database live in a separate repository,
+[HH-SECUR-be](https://github.com/haagahelia/HH-SECUR-be). The frontend expects
+it to provide authentication, form content, country and organization data, risk
+calculation, report storage, and admin endpoints. Risk scores shown by the
+application are returned by the backend; the country scoring helpers in the
+frontend are legacy code and are not part of the active calculation flow.
