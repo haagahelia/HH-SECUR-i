@@ -65,6 +65,7 @@ type FormAnswersContextValues = {
 const FormAnswersContext = createContext<FormAnswersContextValues | undefined>(undefined);
 
 export const FormAnswersProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+    // Keep an in-progress assessment in memory while the user moves between form and results.
     const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
     const [selectedOrganization, setSelectedOrganization] = useState<Organization | null>(null);
     const [selectedOrganizations, setSelectedOrganizations] =useState<Organization[]>([]);

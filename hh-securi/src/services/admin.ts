@@ -25,6 +25,7 @@ const normalizeRecord = (
     resource: AdminResource,
     record: AdminRecord,
 ): AdminRecord => {
+    // The form uses localized `name`, while the admin API exposes flat `fi`/`en` fields.
     if (
         resource === "organizations" &&
         typeof record.name === "object" &&

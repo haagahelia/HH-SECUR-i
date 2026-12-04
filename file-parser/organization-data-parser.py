@@ -1,3 +1,8 @@
+"""Map WHED institution records to country codes and write a TypeScript export.
+
+Run after country-data-parser-backend.py has created countryCodes.csv.
+"""
+
 import json
 import csv
 
@@ -45,6 +50,7 @@ def generateMissingCountriesList(missingCountries):
 
 
 def translateCountryName(name):
+    # Names not found in countryCodes.csv need explicit code mappings here.
     if name == "Andorra":
         return ""
     if name == "Aruba":

@@ -1,3 +1,8 @@
+"""Legacy parser that combines raw country data into nested JSON records.
+
+Run from the directory containing the required DATA_*.csv source files.
+"""
+
 import json
 
 class Name:

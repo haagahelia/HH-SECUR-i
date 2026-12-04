@@ -1,56 +1,36 @@
 # HH-SECUR-i
 
-Risk assessment tool for international collaboration.
+HH-SECUR-i is a bilingual (Finnish and English) web application for assessing
+risks in international research, education, and mobility collaborations. The
+repository contains the React frontend and offline Python data-preparation
+scripts. The application backend is a separate service.
 
-It currently consists of a front end React web app and a Python script for parsing raw source data.
+## Repository contents
 
-URL to deployment: https://hh-riski-hh-secur-i-frontend.2.rahtiapp.fi/
+- [`hh-securi/`](hh-securi/): React, TypeScript, and Vite frontend. See its
+  [README](hh-securi/README.md) for routes, local setup, API configuration,
+  tests, and deployment.
+- [`file-parser/`](file-parser/): Python scripts for combining country risk
+  data and preparing country/organization data files. See its
+  [README](file-parser/README.md) for data sources and run order.
+- [`.github/workflows/azure-frontend-dev.yml`](.github/workflows/azure-frontend-dev.yml):
+  builds and deploys the frontend when changes are pushed to `dev`, or when
+  the workflow is manually started.
 
-# [Front end](hh-securi/)
-Front end is a React web app where navigation is handled by react-router.
+## Deployed frontend
 
-## Installation & launching(dev)
+The development workflow deploys to
+<https://hhsecurifrontend.z1.web.core.windows.net/>. It requires the
+`AZURE_STORAGE_CONNECTION_STRING` GitHub Actions secret. The optional
+`VITE_BACKEND_URL` Actions variable selects the backend URL at build time; when
+it is not set, the frontend uses its configured default. See the frontend
+README for details.
 
-### Requirements
+## Important scope
 
-	- Node.js
-	- NPM
-	
-### Launching
-
-In /hh-securi
-
-```
-npm install
-npm run dev
-```
-
-## Features
-
-### Risk survey form
-
-*Collaboration risk survey form*
-
-**Path:** /
-
-### Risk survey results
-
-*Risk assessment page*
-
-**Path:** /results
-
-### Old assesments
-
-*View, edit and delete your old assessments*
-
-**Path:** /my-assessments
-
-### User managament
-
-*Temporary user management page until real authentication is implemented*
-
-**Path:** /user
-
-# [File parser](file-parser/)
-
-File parser is a Python script for parsing and combining data sources for Country risk calculation.
+The backend implementation and database are not in this repository. The
+frontend expects the backend to provide authentication, form content, country
+and organization data, risk calculation, report storage, and admin endpoints.
+Risk scores shown by the current application are returned by that backend; the
+country scoring helpers in the frontend are legacy code and are not the
+active calculation flow.

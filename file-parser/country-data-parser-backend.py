@@ -1,3 +1,9 @@
+"""Combine raw country datasets into backend-shaped country exports.
+
+Run from the directory containing the DATA_*.csv source files. The script
+writes parsed_countries.json, countryCodes.csv, and countries.ts there.
+"""
+
 import json
 
 
@@ -193,6 +199,7 @@ def translateSecuritySource(name):
 
 
 def addSecurity(country):
+    # Finland is assigned the lowest risk; other ratings come from travel notices.
     if country.name.en.lower() == "finland":
         country.risk.security = 1
         return
@@ -360,6 +367,7 @@ try:
     linesProcessed = 1
 
     while line != "":
+        # V-Dem rows are grouped by country; use the last encountered qualifying year.
         if idNum != splitLine[idNumIndex] and int(year) >= 2016:
             addWB(country)
             addSecurity(country)

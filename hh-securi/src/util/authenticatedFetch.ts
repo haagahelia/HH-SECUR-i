@@ -5,6 +5,7 @@ export async function authenticatedFetch(
 	token: string,
 	init: RequestInit = {},
 ): Promise<Response> {
+	// Merge caller headers first so the session token is always the Authorization value.
 	const response = await fetch(input, {
 		...init,
 		headers: {

@@ -1,181 +1,101 @@
-# hh-SECUR-i
+# HH-SECUR-i frontend
 
-React app front end for hh-SECUR-i international collaboration risk assessments.
+The frontend is a bilingual React 19 and TypeScript application built with
+Vite. It collects information about an international collaboration, requests
+the risk assessment from the backend, and lets signed-in users save, reopen,
+edit, and delete reports. Admin users can also manage users, countries, and
+organizations. Risk results can be downloaded as a PDF.
 
-## Structure
+The backend is a separate service and is not included in this repository.
+Country and organization data, form choices, authentication, report
+persistence, and risk calculation are provided by its API.
 
+## Requirements and local development
+
+- Node.js 22 (the Docker image and deployment workflow use Node.js 22)
+- npm
+
+From this directory:
+
+```sh
+npm ci
+npm run dev
 ```
-<StrictMode>
-	<UserProvider>
-		<FormAnswersProvider>
-			<Router />
-		</FormAnswersProvider>
-	</UserProvider>
-</StrictMode>
+
+Vite prints the local development URL. To check the production build and run
+the focused unit tests:
+
+```sh
+npm run build
+npm test
 ```
 
-**UserProvider:** Provides context for current user.
+`npm run lint` runs ESLint and `npm run lint:fast` runs Oxlint. `npm run
+preview` serves the built `dist/` output locally.
 
-**FormAnswersProvider:** Provides context for form answer data that persists page navigation.
+## Backend configuration
 
-**Router:** Provides routes to end points.
+Set `VITE_BACKEND_URL` to the backend base URL before starting Vite or building
+the frontend. If it is unset, the value in
+[`src/config/backendUrl.ts`](src/config/backendUrl.ts) is used. Vite embeds
+this value into the client bundle at build time; it is not a runtime setting.
+Do not put credentials or other secrets in this variable.
 
-## Navigation
+The frontend calls the backend for:
 
-Navigation is handled by React Router.
+- `POST /login` for sign-in;
+- `GET /users`, `/countries`, `/organizations`, and `/formcontent` to populate
+  the form;
+- `POST /calculaterisk` to calculate the results;
+- `/reports` to create, list, retrieve, update, and delete assessments;
+- `/users`, `/countries`, and `/organizations` for admin data management.
 
-### End points
+Authenticated API calls use a bearer token. The frontend stores the signed-in
+user and token in browser `localStorage`; a `401` response expires the local
+session and returns the user to sign-in.
 
-#### /
+## Routes
 
-Risk form page.
+All routes except `/login` require authentication. The `/admin/*` routes also
+require the `admin` role.
 
-**Component:** [FormPage.tsx](src/Components/FormPage.tsx)
+| Route | Purpose |
+| --- | --- |
+| `/login` | Sign in |
+| `/` | Create or edit a risk assessment |
+| `/results` | View backend-calculated results, save the report, or download a PDF |
+| `/my-assessments` | Search, sort, reopen, edit, and delete accessible reports |
+| `/dashboard` | Dashboard with report and admin navigation |
+| `/user` | View the signed-in user and log out |
+| `/admin/users` | Manage user records (admin only) |
+| `/admin/countries` | Manage country data (admin only) |
+| `/admin/organizations` | Manage organization records (admin only) |
 
-#### /results
+## Application structure
 
-Risk assessment page.
+- [`src/Router.tsx`](src/Router.tsx) declares routes and authentication/role
+  guards.
+- [`src/context/AuthContext.tsx`](src/context/AuthContext.tsx) manages the
+  signed-in user, token, and expired-session event.
+- [`src/context/FormAnswersContext.tsx`](src/context/FormAnswersContext.tsx)
+  holds the in-progress assessment while navigating between the form and
+  results. The selected language is separately persisted in `localStorage`.
+- [`src/Components/Form/`](src/Components/Form/) contains the assessment form
+  and reusable choice controls.
+- [`src/Components/Result/`](src/Components/Result/) displays API results and
+  renders the downloadable PDF.
+- [`src/services/`](src/services/) and [`src/util/`](src/util/) contain API
+  calls, response normalization, and validation.
 
-**Component:** [ResultsPage.tsx](src/Components/Result/ResultsPage.tsx)
+## Deployment
 
-#### /my-assessments
+The repository's GitHub Actions workflow builds the app from `hh-securi/` and
+uploads `dist/` to Azure Storage static website hosting on pushes to `dev`.
+Set the repository Actions secret `AZURE_STORAGE_CONNECTION_STRING` for the
+target storage account; configure `VITE_BACKEND_URL` as an Actions variable
+when the default backend is not appropriate.
 
-Page for managing your assessments.
-
-**Component:** [MyAssesmentsPage.tsx](src/Components/Result/MyAssesmentsPage.tsx)
-
-#### /user
-
-Temporary page for user management.
-
-**Component:** [UserPage.tsx](src/Components/UserPage.tsx)
-
-## Shared components
-
-### Navbar
-
-Upper and lower navigation bars.
-
-## Contexts
-
-Contexts are used to persist data between pages.
-
-### UserContext
-
-[UserContext.tsx](src/context/UserContext.tsx)
-
-Temporary context for tracking and switching current user until real authentication is implemented.
-
-### FormAnswersContext
-
-[FormAnswersContext.tsx](src/context/FormAnswersContext.tsx)
-
-Context for persisting survey form selections between pages.
-
-## Helpers
-
-### [fetchData.ts](src/util/fetchData.ts)
-
-Temporary data source functions until back-end is implemented.
-
-### [utils.ts](src/util/utils.ts)
-
-Helper functions for parsing and sorting data.
-
-## Type definitions
-
-The basic premise for types used is to have `id` attribute for matching them and have displayed values under `fi` and `en` attributes for localization.
-
-### Countries
-
-Types for describing countries and their risk ratings are split into two; `CountryRaw` for raw values and `Country` for when risk data has been calculated and put into 1-3 scale.
-
-#### CountryRaw
-```
-export type CountryRaw = {
-    id: string
-    name: {
-        fi: string
-        en: string
-    },
-    risk: {
-        corruption: number,
-        security: 1 | 2 | 3,
-        academicFreedom: number,
-        politicalStability: number,
-        development: number,
-        GDPR: number,
-        sanctions: number,
-        ruleOfLaw: number
-    },
-    dataYear: number
-}
-```
-#### Country
-
-Ratings 1-3 are correct values and rating 0 indicates an error in risk calculation.
-
-```
-export type Country = {
-    id: string
-    name: {
-        fi: string
-        en: string
-    },
-    risk: {
-        overall: 0 | 1 | 2 | 3,
-        corruption: 0 | 1 | 2 | 3,
-        security: 0 | 1 | 2 | 3,
-        academicFreedom: 0 | 1 | 2 | 3,
-        politicalStability: 0 | 1 | 2 | 3,
-        development: 0 | 1 | 2 | 3,
-        GDPR: 0 | 1 | 2 | 3,
-        sanctions: 0 | 1 | 2 | 3,
-        ruleOfLaw: 0 | 1 | 2 | 3
-    }
-}
-```
-## TODO
-
-### Error Handling
-
-Error handling and error message message display on all pages.
-
-### Expanded form categories
-
-Add expanded choice dependent selections on form page
-
-### Risk calculation
-
-Finish functions for risk calculation (if sensible before risk calculation is moved to back-end).
-
-Unfinished portions are indicated by WIP, TODO and Placeholder comments in code.
-
-### Admin view
-
-Add view for deleting or editing assessment made by other people than the current user if the current user has admin role.
-
-### Super admin view
-
-Add view for managing form content.
-
-### Organization data source
-
-Implement data source for potential partnership organizations.
-
-### Downloading reports
-
-Implement downloading assessment results. PDF format was requested by the client.
-
-### Bottom toolbar
-
-Reformat or remove bottom toolbar based on customer feedback; it's not the Figma prototype but based on initial feedback it might be a good addition.
-
-### Consider 1-5 scale instead of 1-3 scale for risks
-
-Based no customer feedback 1-5 scale might be a better fit.
-
-It will require reworking CountryRaw -> Country and risk calculation functions, and adding a lot of description text to results page.
-
-Not recommended until customer has hands on experience with the 1-3 scale or confirms definite preference otherwise.
-
+The [`Dockerfile`](Dockerfile) is an alternative container build. Supply
+`VITE_BACKEND_URL` as a build argument; the Docker build intentionally fails
+if it is missing. The resulting Nginx container serves the static frontend on
+port 8080 and falls back to `index.html` for client-side routes.

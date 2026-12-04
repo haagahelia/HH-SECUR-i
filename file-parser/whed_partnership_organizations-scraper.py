@@ -1,9 +1,16 @@
+"""Download WHED institution listings into DATA_WHED-partnership-organizations.csv.
+
+Requires network access to whed.net; the output is consumed by
+organization-data-parser.py.
+"""
+
 import urllib.request
 import urllib.parse
 import csv
 import time
 from html.parser import HTMLParser
 
+# Scraping is paginated by country; keep the page size aligned with the WHED request.
 BASE_URL = "https://whed.net/results_institutions.php"
 OUTPUT_FILE = "DATA_WHED-partnership-organizations.csv"
 

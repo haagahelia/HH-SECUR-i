@@ -91,6 +91,7 @@ const ResultsPage = () => {
                 await updateReport(token, editingReportId, payload);
             } else {
                 const created = await createReport(token, payload);
+                // Retain the new id so another save in this editing session updates the same report.
                 setEditingReportId(created.reportDetails.id); // next Save becomes PATCH
             }
             setErrorCode("");
