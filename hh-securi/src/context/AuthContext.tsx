@@ -16,6 +16,7 @@ const AuthContext = createContext<UserContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
 	const [sessionExpired, setSessionExpired] = useState(false);
+	// Restore the browser session before protected routes are evaluated.
 	const [token, setToken] = useState<string | null>(() => {
 		const t = localStorage.getItem("token");
 		try {
@@ -48,6 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 	};
 
 	useEffect(() => {
+		// API helpers broadcast a 401 so all authenticated screens share one logout path.
 		const handleSessionExpired = () => {
 			setUser(null);
 			setToken(null);
