@@ -20,11 +20,12 @@ scripts. The application backend is a separate service.
 ## Deployed frontend
 
 The development workflow deploys to
-<https://hhsecurifrontend.z1.web.core.windows.net/>. It requires the
+<https://devhhsecurifrontendd.z1.web.core.windows.net/login>. It requires the
 `AZURE_STORAGE_CONNECTION_STRING` GitHub Actions secret. The optional
 `VITE_BACKEND_URL` Actions variable selects the backend URL at build time; when
 it is not set, the frontend uses its configured default. See the frontend
 README for details.
+Only the dev default_user and default_admin accounts work there.
 
 ## Important scope
 
