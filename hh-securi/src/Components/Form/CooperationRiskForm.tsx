@@ -432,6 +432,50 @@ const sortedOrganizations = sortElements(
             </>
           )}
 
+           <div style={{ marginBottom: "20px", marginTop: "24px" }}>
+          {renderFieldError("history")}
+          <SingleChoice
+            id="history"
+            question={options?.history}
+            answers={options?.history.options}
+            language={language}
+            value={history}
+            onChange={(value) => {
+              setHistory(value);
+            }}
+          />
+        </div>
+        <div style={{ marginBottom: "20px" }}>
+          {renderFieldError("organizationType")}
+          <SingleChoice
+            id="organizationtype"
+            question={options?.organizationtype}
+            answers={options?.organizationtype.options}
+            language={language}
+            value={organizationType}
+            onChange={(value) => {
+              setOrganizationType(value);
+              if (value !== "option5") {
+                setOrganizationTypeOther("");
+              }
+            }}
+          />
+          {organizationType === "option5" && (
+            <>
+              {renderFieldError("organizationTypeOther")}
+              <TextField
+                label={options?.organizationtype.other.placeholder[language]}
+                fullWidth
+                size="small"
+                slotProps={{ htmlInput: { maxLength: 100 } }}
+                error={Boolean(fieldErrors.organizationTypeOther)}
+                value={organizationTypeOther}
+                onChange={(event) => setOrganizationTypeOther(event.target.value)}
+              />
+            </>
+          )}
+        </div>
+
           {consortium === "option2" && (
             <div style={{ marginTop: "24px" }}>
               <strong>{language === "fi" ? "Lisää muut yhteistyökumppanit" : "Add other collaborators"}</strong>
@@ -507,50 +551,6 @@ const sortedOrganizations = sortElements(
                 </div>
               )}
             </div>
-          )}
-        </li>
-
-        <li>
-          {renderFieldError("history")}
-          <SingleChoice
-            id="history"
-            question={options?.history}
-            answers={options?.history.options}
-            language={language}
-            value={history}
-            onChange={(value) => {
-              setHistory(value);
-            }}
-          />
-        </li>
-        <li>
-          {renderFieldError("organizationType")}
-          <SingleChoice
-            id="organizationtype"
-            question={options?.organizationtype}
-            answers={options?.organizationtype.options}
-            language={language}
-            value={organizationType}
-            onChange={(value) => {
-              setOrganizationType(value);
-              if (value !== "option5") {
-                setOrganizationTypeOther("");
-              }
-            }}
-          />
-          {organizationType === "option5" && (
-            <>
-              {renderFieldError("organizationTypeOther")}
-              <TextField
-                label={options?.organizationtype.other.placeholder[language]}
-                fullWidth
-                size="small"
-                slotProps={{ htmlInput: { maxLength: 100 } }}
-                error={Boolean(fieldErrors.organizationTypeOther)}
-                value={organizationTypeOther}
-                onChange={(event) => setOrganizationTypeOther(event.target.value)}
-              />
-            </>
           )}
         </li>
         
