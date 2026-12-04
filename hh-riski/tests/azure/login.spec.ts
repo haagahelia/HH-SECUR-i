@@ -1,149 +1,103 @@
 
 import { test, expect } from '@playwright/test';
 
+// Read the test password from the environment variables
 const passwordFromEnv = process.env.TEST_PASSWORD;
 
+// Stop the tests if the test password is missing from the .env file
 if (!passwordFromEnv) {
   throw new Error('TEST_PASSWORD puuttuu .env-tiedostosta');
 }
 
+// Test that the Azure login page displays the username and password fields
 test('Azure login page displays username and password fields', async ({ page }) => {
+  // Navigate to the login page
   await page.goto('/');
 
+  // Verify that the username field is visible
   await expect(
     page.getByRole('textbox', { name: 'Käyttäjänimi' })
   ).toBeVisible();
 
+  // Verify that the password field is visible
   await expect(
     page.getByRole('textbox', { name: 'Salasana' })
   ).toBeVisible();
 });
 
+// Test that an Azure user can enter a username and password
 test('Azure user can enter username and password', async ({ page }) => {
+  // Navigate to the login page
   await page.goto('/');
 
+  // Locate the username and password fields
   const username = page.getByRole('textbox', { name: 'Käyttäjänimi' });
   const password = page.getByRole('textbox', { name: 'Salasana' });
 
+  // Enter the test username and password
   await username.fill('testuser');
   await password.fill(passwordFromEnv);
 
+  // Verify that both fields contain the expected values
   await expect(username).toHaveValue('testuser');
   await expect(password).toHaveValue(passwordFromEnv);
 });
 
+// Test that an Azure user cannot submit an empty login form
 test('Azure user cannot submit empty login form', async ({ page }) => {
+  // Navigate to the login page
   await page.goto('/');
 
+  // Locate the username and password fields
   const username = page.getByRole('textbox', { name: 'Käyttäjänimi' });
   const password = page.getByRole('textbox', { name: 'Salasana' });
 
+  // Try to submit the login form without entering any values
   await page.getByRole('button', { name: 'Kirjaudu sisään' }).click();
 
+  // Verify that both fields are required
   await expect(username).toHaveAttribute('required', '');
   await expect(password).toHaveAttribute('required', '');
 });
 
+// Test that an Azure user receives an error message after an invalid login
 test('Azure invalid login shows error message', async ({ page }) => {
+  // Navigate to the login page
   await page.goto('/');
 
+  // Enter invalid login credentials
   await page.getByRole('textbox', { name: 'Käyttäjänimi' }).fill('invaliduser');
   await page.getByRole('textbox', { name: 'Salasana' }).fill('wrongpassword');
 
+  // Submit the login form
   await page.getByRole('button', { name: 'Kirjaudu sisään' }).click();
 
+  // Verify that the error message is displayed
   await expect(
     page.getByText('Virheellinen käyttäjänimi tai salasana.')
   ).toBeVisible();
 });
 
+// Test that an Azure user can show and hide the password
 test('Azure user can show and hide password', async ({ page }) => {
+  // Navigate to the login page
   await page.goto('/');
 
+  // Locate the password field
   const password = page.getByRole('textbox', { name: 'Salasana' });
 
+  // Enter the test password
   await password.fill(passwordFromEnv);
 
+  // Click the show password button
   await page.getByRole('button', { name: 'Show password' }).click();
 
+  // Verify that the password is displayed as plain text
   await expect(password).toHaveAttribute('type', 'text');
 
+  // Click the hide password button
   await page.getByRole('button', { name: 'Hide password' }).click();
 
+  // Verify that the password is hidden again
   await expect(password).toHaveAttribute('type', 'password');
-});
-
-
-test('Azure user can complete and save risk form', async ({ page }) => {
-  await page.goto('/login');
-
-  // Kirjautuminen
-  await page.getByRole('textbox', { name: 'Käyttäjänimi' }).fill('pasi13');
-  await page.getByRole('textbox', { name: 'Salasana' }).fill(process.env.TEST_PASSWORD!);
-  await page.getByRole('button', { name: 'Kirjaudu sisään' }).click();
-
-  // Projektin perustiedot
-  await page.getByRole('textbox', { name: 'Projektin nimi' }).fill('Playwright testiprojekti');
-
-  await page.getByRole('option', { name: 'Valitse projektin omistaja' }).click();
-  await page.getByRole('option', { name: 'pasi13' }).click();
-
-  // Yhteistyön tiedot
-  await page.getByRole('radio', { name: 'Kumppani tai tasaveroinen' }).check();
-  await page.getByRole('radio', { name: 'Kahdenvälinen' }).check();
-
-  // Sijaintimaa ja organisaatio
-  await page.getByRole('option', { name: 'Valitse sijaintimaa' }).click();
-  await page.getByRole('option', { name: 'Filippiinit' }).click();
-
-  await page.getByRole('combobox', { name: 'Organisaatio' }).click();
-  await page.getByRole('option', { name: 'Adventist International' }).click();
-
-  // Organisaation tiedot
-  await page.getByRole('listitem')
-    .filter({ hasText: 'Onko yhteistyöorganisaation' })
-    .getByLabel('Ei').check();
-
-  await page.getByRole('radio', { name: 'Yliopisto' }).check();
-
-  await page.getByRole('listitem')
-    .filter({ hasText: 'Onko kirjallinen sopimus' })
-    .getByLabel('Kyllä').check();
-
-  // Yhteistyön muodot
-  await page.getByRole('checkbox', { name: 'TKI-yhteistyö' }).check();
-  await page.getByRole('checkbox', { name: 'Koulutusvienti' }).check();
-  await page.getByRole('checkbox', { name: 'Koulutus/opetusyhteistyö' }).check();
-
-  // Yhteistyöhön liittyvä kysymys
-  await page.getByRole('listitem')
-    .filter({ hasText: 'Sisältyykö yhteistyöhön' })
-    .getByLabel('Kyllä', { exact: true }).check();
-
-  // Taloudellinen arvo
-  await page.getByRole('radio', { name: '-20.000' }).check();
-
-  // Henkilötiedot
-  await page.getByRole('listitem')
-    .filter({ hasText: 'Onko mahdollista, että yhteistyössä siirretään henkilötietoja yhteistyö' })
-    .getByLabel('Kyllä').check();
-
-  // Sotilaskäyttöön soveltuva teknologia
-  await page.getByRole('listitem')
-    .filter({ hasText: 'Onko mahdollista, että yhteistyössä siirtyy sotilaskäyttöön soveltuvaa' })
-    .getByLabel('Kyllä').check();
-
-  // Eettiset riskit ja yhteistyön kesto
-  await page.getByRole('radio', { name: 'Ei missään tapauksessa' }).check();
-  await page.getByRole('radio', { name: '-24 kk' }).check();
-
-  // Lisätiedot
-  await page.getByRole('textbox', { name: 'Lisätietoja' })
-    .fill('Automaattinen Playwright-testi');
-
-  // Tallennus
-  await page.getByRole('button', { name: 'Tallenna' }).click();
-
-  // Tarkistetaan tallennuksen jälkeinen näkymä
-  await expect(page.getByText('Playwright testiprojekti')).toBeVisible();
 });

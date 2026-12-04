@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 
 test('Azure user can complete and save risk form', async ({ page }) => {
-  // 1. Kirjautuminen
+  // 1. Log in to the application
   await page.goto('/login');
 
   await page.getByRole('textbox', { name: 'Käyttäjänimi' }).fill('pasi13');
@@ -12,10 +12,10 @@ test('Azure user can complete and save risk form', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Kirjaudu sisään' }).click();
 
-  // 2. Projektin perustiedot
+  // 2. Enter the basic project information
   await page.getByRole('textbox', { name: 'Projektin nimi' }).fill('testi');
 
-  // Projektin omistaja
+  // Select the project owner
   const dropdowns = page.getByRole('combobox');
 
   await dropdowns.nth(0).click();
@@ -24,15 +24,15 @@ test('Azure user can complete and save risk form', async ({ page }) => {
   await page.getByRole('radio', { name: 'Yhteistyön koordinaattori' }).check();
   await page.getByRole('radio', { name: 'Kahdenvälinen' }).check();
 
-  // 3. Sijaintimaa
+  // 3. Select the country
   await dropdowns.nth(1).click();
   await page.getByRole('option', { name: 'Albania' }).click();
 
-  // 4. Organisaatio
+  // 4. Select the organization
   await page.getByRole('combobox', { name: 'Organisaatio' }).click();
   await page.getByRole('option', { name: 'Albanian University' }).click();
 
-  // 5. Yhteistyöorganisaation tiedot
+  // 5. Enter information about the cooperation organization
   await page.getByRole('listitem')
     .filter({ hasText: 'Onko yhteistyöorganisaation' })
     .getByLabel('Kyllä')
@@ -45,7 +45,7 @@ test('Azure user can complete and save risk form', async ({ page }) => {
     .getByLabel('Kyllä')
     .check();
 
-  // 6. Yhteistyön sisältö
+  // 6. Select the forms of cooperation
   await page.getByRole('checkbox', { name: 'Koulutusvienti' }).check();
   await page.getByRole('checkbox', { name: 'Kansainvälinen henkilöstö' }).check();
 
@@ -54,10 +54,10 @@ test('Azure user can complete and save risk form', async ({ page }) => {
     .getByLabel('Ei', { exact: true })
     .check();
 
-  // 7. Taloudelliset tiedot
+  // 7. Select the financial value of the cooperation
   await page.getByRole('radio', { name: '-50.000' }).check();
 
-  // 8. Riskikysymykset
+  // 8. Answer the risk assessment questions
   await page.getByRole('listitem')
     .filter({
       hasText: 'Onko mahdollista, että yhteistyössä siirretään henkilötietoja yhteistyö'
@@ -75,12 +75,12 @@ test('Azure user can complete and save risk form', async ({ page }) => {
   await page.getByRole('radio', { name: 'Melko varmasti ei' }).check();
   await page.getByRole('radio', { name: '-24 kk' }).check();
 
-  // 9. Lisätiedot ja tallennus
+  // 9. Enter additional information and save the form
   await page.getByRole('textbox', { name: 'Lisätietoja' }).fill('tämä on testi');
 
   await page.getByRole('button', { name: 'Tallenna' }).click();
 
-  // 10. Tarkistetaan riskinarvionäkymä
+  // 10. Verify that the risk assessment view is displayed
   await expect(
     page.getByRole('heading', { name: 'Riskiarvio', level: 1 })
   ).toBeVisible();
@@ -93,10 +93,10 @@ test('Azure user can complete and save risk form', async ({ page }) => {
     page.getByText('Yhteistyön kokonaisriskiarvio', { exact: true })
   ).toBeVisible();
 
-  // 11. Tarkistetaan tallennetut projektitiedot
+  // 11. Verify the saved project information
   await expect(page.getByText('testi', { exact: true })).toBeVisible();
-  await expect(page.getByText('pasi13', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('pasi13', { exact: true }).last()).toBeVisible();
 
-  // 12. Tarkistetaan kokonaisriskin arvo
+  // 12. Verify the overall risk score
   await expect(page.getByText('2', { exact: true }).first()).toBeVisible();
 });
