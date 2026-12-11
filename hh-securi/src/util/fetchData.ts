@@ -11,6 +11,7 @@ const toOrganization = (value: unknown): Organization | null => {
         return null;
     }
 
+    // Support the nested organization shape and the flat shape returned by the API.
     if (
         (typeof value.id === "string" || typeof value.id === "number") &&
         isRecord(value.name) &&

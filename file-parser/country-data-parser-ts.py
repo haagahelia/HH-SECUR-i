@@ -1,3 +1,8 @@
+"""Convert parsed_countries.json into a TypeScript countries export.
+
+Run from the directory containing parsed_countries.json.
+"""
+
 try:
     open("countries.ts", "x")
     print("Output file created")

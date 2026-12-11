@@ -1,56 +1,43 @@
 # HH-SECUR-i
 
-Risk assessment tool for international collaboration.
+HH-SECUR-i is a bilingual (Finnish and English) web application for assessing
+risks in international research, education, and mobility collaborations. The
+repository contains the React frontend and offline Python data-preparation
+scripts. The application backend is a separate service.
 
-It currently consists of a front end React web app and a Python script for parsing raw source data.
+## Repository contents
 
-URL to deployment: https://hh-riski-hh-secur-i-frontend.2.rahtiapp.fi/
+- [`hh-securi/`](hh-securi/): React, TypeScript, and Vite frontend. See its
+  [README](hh-securi/README.md) for routes, local setup, API configuration,
+  tests, and deployment.
+- [`file-parser/`](file-parser/): Python scripts for combining country risk
+  data and preparing country/organization data files. See its
+  [README](file-parser/README.md) for data sources and run order.
+- [`.github/workflows/azure-frontend-dev.yml`](.github/workflows/azure-frontend-dev.yml):
+  builds and deploys the frontend when changes are pushed to `dev`, or when
+  the workflow is manually started.
 
-# [Front end](hh-securi/)
-Front end is a React web app where navigation is handled by react-router.
+## Getting started
 
-## Installation & launching(dev)
+To run the frontend locally, see [`hh-securi/README.md`](hh-securi/README.md)
+for setup, API configuration, and tests. To regenerate the country and
+organization data files, see [`file-parser/README.md`](file-parser/README.md).
 
-### Requirements
+## Deployed frontend
 
-	- Node.js
-	- NPM
-	
-### Launching
+The development workflow deploys to
+<https://devhhsecurifrontendd.z1.web.core.windows.net/login>. It requires the
+`AZURE_STORAGE_CONNECTION_STRING` GitHub Actions secret. The optional
+`VITE_BACKEND_URL` Actions variable selects the backend URL at build time; when
+it is not set, the frontend uses its configured default. See the frontend
+README for details.
+Only the dev `default_user` and `default_admin` accounts work there.
 
-In /hh-securi
+## Important scope
 
-```
-npm install
-npm run dev
-```
-
-## Features
-
-### Risk survey form
-
-*Collaboration risk survey form*
-
-**Path:** /
-
-### Risk survey results
-
-*Risk assessment page*
-
-**Path:** /results
-
-### Old assesments
-
-*View, edit and delete your old assessments*
-
-**Path:** /my-assessments
-
-### User managament
-
-*Temporary user management page until real authentication is implemented*
-
-**Path:** /user
-
-# [File parser](file-parser/)
-
-File parser is a Python script for parsing and combining data sources for Country risk calculation.
+The backend and database live in a separate repository,
+[HH-SECUR-be](https://github.com/haagahelia/HH-SECUR-be). The frontend expects
+it to provide authentication, form content, country and organization data, risk
+calculation, report storage, and admin endpoints. Risk scores shown by the
+application are returned by the backend; the country scoring helpers in the
+frontend are legacy code and are not part of the active calculation flow.
